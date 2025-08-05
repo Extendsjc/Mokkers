@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0" />
+    <title>Mfer Clicker Cosmos</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src='https://libtl.com/sdk.js' data-zone='9669406' data-sdk='show_9669406'></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #ffc107;
+            --background-color: #0a0a10;
+            --surface-color: #1a1a2e;
+            --surface-color-transparent: rgba(26, 26, 46, 0.85);
+            --text-color: #e0e0e0;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --prestige-color: #9c27b0;
+            --ton-color: #0098EA;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 15px 15px 85px 15px;
+            color: var(--text-color);
+            -webkit-user-select: none;
+            user-select: none;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .page {
+            display: none;
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .page::-webkit-scrollbar {
+            display: none;
+        }
+        .page.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: var(--surface-color-transparent);
+            border-radius: 16px;
+            border: 1px solid #333;
+            text-align: right;
+            backdrop-filter: blur(10px);
+        }
+        .section h2 {
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+        button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: none;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(145deg, var(--primary-color), #0056b3);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+            filter: brightness(1.1);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #444;
+        }
+        
+        .wallet-display {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 5px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        .wallet-display span {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            margin: 0 10px;
+        }
+        .pixel-art-coin {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 60px;
+            color: var(--secondary-color);
+            text-align: center;
+            text-shadow: 4px 4px 0px #000;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.2s ease;
+        }
+        .pixel-art-coin:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+        .pixel-art-coin:active {
+            transform: scale(0.95);
+            animation: pulse 0.3s;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(0.95); }
+        }
+        .balance-text {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: rgba(42, 42, 63, 0.7);
+            border-radius: 12px;
+        }
+        .list-item-info {
+            width: 100%;
+        }
+        .list-item-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+        .list-item-info span {
+            font-size: 14px;
+            color: #aaa;
+        }
+        .list-item button {
+            width: auto;
+            padding: 10px 20px;
+            margin: 0;
+            flex-shrink: 0;
+            margin-right: 15px;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 90vw;
+            max-width: 350px;
+            margin: 20px auto;
+        }
+        #wheel-canvas {
+            width: 100%;
+            height: auto;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: 50%;
+            right: -25px;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-left: 30px solid var(--secondary-color);
+        }
+        .wheel-info {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            background-color: var(--surface-color);
+            border-top: 1px solid #333;
+            padding: 8px 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #888;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 10px;
+            cursor: pointer;
+            flex: 1;
+            transition: color 0.2s, transform 0.2s;
+            padding: 5px 0;
+        }
+        .nav-btn:hover {
+            color: var(--secondary-color);
+            transform: scale(1.1);
+        }
+        .nav-btn.active {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+        .nav-btn .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--error-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 5000;
+            transition: top 0.5s ease, opacity 0.5s ease;
+            opacity: 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            max-width: 90%;
+        }
+        .toast.show {
+            top: 20px;
+            opacity: 1;
+        }
+        .toast.success {
+            background-color: var(--success-color);
+        }
+        .toast.prestige {
+            background: linear-gradient(45deg, var(--prestige-color), #6a1b9a);
+        }
+
+        .overlay-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+        }
+        .overlay-backdrop.visible {
+            display: flex;
+        }
+        #game-canvas {
+            background-color: #1a2533;
+            border-radius: 10px;
+        }
+        
+        .welcome-modal {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+            max-width: 90%;
+        }
+        .welcome-modal h1 {
+            color: var(--secondary-color);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 24px;
+        }
+        .welcome-modal p {
+            font-size: 16px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        #daily-bonus-reward-display {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px dashed var(--secondary-color);
+            margin-bottom: 20px;
+        }
+        #daily-bonus-reward-display h3 {
+            margin: 0 0 10px 0;
+            color: white;
+            font-size: 18px;
+        }
+        #daily-bonus-reward-display span {
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--secondary-color);
+        }
+
+        .conversion-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .conversion-container input {
+            text-align: center;
+            font-weight: bold;
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #222;
+            color: var(--text-color);
+        }
+        .conversion-container span {
+            font-size: 24px;
+        }
+
+        .level-display {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        .progress-bar {
+            width: 80%;
+            margin: 10px auto;
+            background: #555;
+            border-radius: 5px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--success-color);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    
+    <div id="welcome-overlay" class="overlay-backdrop">
+        <div class="welcome-modal">
+            <h1>أهلاً بك في Mfer Cosmos!</h1>
+            <p>انقر لجمع العملات، قم بترقية قوتك، والعب ألعابًا رائعة لتربح جوائز ضخمة!</p>
+            <button id="close-welcome-btn">إبدأ المغامرة!</button>
+        </div>
+    </div>
+    
+    <div id="page-home" class="page active">
+        <div class="wallet-display">
+            <span>💎 <span id="ton-balance-display">0.0000</span> TON</span>
+            <span>🎡 <span id="wheel-ticket-display">0</span></span>
+        </div>
+        <div class="pixel-art-coin" id="clicker-button">MFER</div>
+        <p class="balance-text"><span id="balance">0</span> MFER</p>
+        <div class="level-display">المستوى: <span id="player-level">1</span></div>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="experience-progress" style="width: 0%;"></div>
+        </div>
+        <button onclick="shareProgress()" style="background: var(--success-color);">شارك تقدمك</button>
+    </div>
+
+    <div id="page-boosts" class="page">
+        <div class="section">
+            <h2>🚀 ترقيات دائمة</h2>
+            <div id="permanent-boosts-list"></div>
+        </div>
+    </div>
+    
+    <div id="page-tasks" class="page">
+        <div class="section">
+            <h2>🎁 المكافآت اليومية</h2>
+            <div id="daily-bonus-reward-display">
+                <h3>مكافأة اليوم <span id="daily-bonus-day-display">1</span></h3>
+                <span id="daily-bonus-reward-text">...</span>
+            </div>
+            <p>السلسلة الحالية: <strong id="daily-streak">0</strong> أيام.</p>
+            <button id="daily-bonus-btn" onclick="claimDailyBonus()">المطالبة بالمكافأة</button>
+        </div>
+        <div class="section">
+            <h2>📺 ماراثون الإعلانات</h2>
+            <p>شاهد إعلانًا واحصل على مكافأة وتذكرة لعجلة الحظ!</p>
+            <p>التقدم اليومي: <span id="ad-count">0</span> / <span id="max-ads-today">1000</span></p>
+            <button id="watch-ad-btn" onclick="watchAd()">شاهد إعلان</button>
+        </div>
+        <div class="section">
+            <h2>🎯 مهام خاصة</h2>
+            <div id="quests-list"></div>
+        </div>
+    </div>
+
+    <div id="page-wheel" class="page">
+        <div class="section">
+            <h2>🎡 عجلة الحظ</h2>
+            <div class="wheel-container">
+                <canvas id="wheel-canvas"></canvas>
+                <div class="wheel-pointer"></div>
+            </div>
+            <div class="wheel-info">
+                <p>لديك <strong id="wheel-ticket-count-lobby">0</strong> تذاكر</p>
+                <button id="spin-wheel-btn" onclick="spinWheel()">أدر العجلة!</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="page-games" class="page">
+        <div class="section">
+            <h2>🎮 مطر Mfer</h2>
+            <p style="text-align: center; font-size: 14px; color: #aaa;">لديك <strong id="game-ticket-count-lobby">0</strong> تذاكر لعب.</p>
+            <p style="text-align: center; font-size: 14px; color: #aaa; margin-top: 15px;">الهدف: التقط العملات وتجنب القنابل!</p>
+            <button id="start-game-btn" onclick="startGame()">إبدأ اللعبة (تذكرة واحدة)</button>
+            <button onclick="buyItem('gameTicket')" style="margin-top: 20px; background: var(--success-color);">شراء تذاكر إضافية</button>
+        </div>
+    </div>
+
+    <div id="page-prestige" class="page">
+        <div class="section">
+            <h2>👑 لوحة الصدارة</h2>
+            <table id="leaderboard-table" style="width: 100%; border-collapse: collapse; text-align: center;"></table>
+        </div>
+        <div class="section">
+            <h2>✨ المجد (Prestige)</h2>
+            <p>عندما تصل إلى <strong><span id="prestige-cost">1,000,000,000</span> Mfer</strong>، يمكنك "إعادة الميلاد". ستفقد كل شيء، لكنك ستحصل على مكافأة أرباح دائمة (+10%) لكل مستوى مجد.</p>
+            <p>مستوى المجد الحالي: <strong id="prestige-level">0</strong></p>
+            <button id="prestige-btn" onclick="handlePrestige()" style="background: linear-gradient(145deg, var(--prestige-color), #6a1b9a);">إعادة الميلاد</button>
+        </div>
+    </div>
+
+    <div id="page-wallet" class="page">
+        <div class="section">
+            <h2>💰 المحفظة</h2>
+            <div style="text-align:center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                <p><strong>رصيد MFER:</strong> <span id="wallet-mfer-balance">0</span></p>
+                <p><strong>رصيد TON:</strong> <span id="wallet-ton-balance">0.000000</span> 💎</p>
+            </div>
+        </div>
+        <div class="section">
+            <h2>🔄 تحويل Mfer إلى TON</h2>
+            <p style="font-size: 14px; color: #aaa;">سعر الصرف: 10,000 Mfer = 0.01 TON</p>
+            <div class="conversion-container">
+                <input type="number" id="mfer-to-ton-input" placeholder="أدخل كمية Mfer" min="0">
+                <span style="color: var(--secondary-color);">⇌</span>
+                <input type="text" id="mfer-to-ton-output" readonly placeholder="كمية TON">
+            </div>
+            <button onclick="convertMferToTon()" style="background-color: var(--success-color);">تحويل</button>
+        </div>
+        <div class="section">
+            <h2>💸 سحب TON</h2>
+            <p style="font-size: 14px; color: #aaa;">الحد الأدنى للسحب: 0.2 TON</p>
+            <input type="text" id="tonAddress" placeholder="أدخل عنوان محفظة TON">
+            <input type="number" id="tonAmount" placeholder="أدخل الكمية بـ TON (مثال: 0.2)" min="0.2" step="0.01">
+            <button onclick="requestWithdrawal()">إعداد رسالة السحب</button>
+            <div id="withdrawal-message-area" style="display:none; margin-top:15px;">
+                <h4>انسخ هذه الرسالة وأرسلها للمجموعة:</h4>
+                <textarea id="withdrawal-message" rows="5" readonly style="width:100%; background:#333; color:white; border-radius:8px; padding:10px;"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <div id="game-overlay" class="overlay-backdrop">
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="showPage('home')"><span class="icon">🏠</span><span>الرئيسية</span></button>
+        <button class="nav-btn" onclick="showPage('boosts')"><span class="icon">🚀</span><span>ترقيات</span></button>
+        <button class="nav-btn" onclick="showPage('tasks')"><span class="icon">🎯</span><span>المهام</span></button>
+        <button class="nav-btn" onclick="showPage('wheel')"><span class="icon">🎡</span><span>العجلة</span></button>
+        <button class="nav-btn" onclick="showPage('games')"><span class="icon">🎮</span><span>ألعاب</span></button>
+        <button class="nav-btn" onclick="showPage('prestige')"><span class="icon">👑</span><span>المجد</span></button>
+        <button class="nav-btn" onclick="showPage('wallet')"><span class="icon">💰</span><span>المحفظة</span></button>
+    </nav>
+    
+    <div id="toast" class="toast"></div>
+
+<script>
+    const tg = window.Telegram?.WebApp || {};
+    try {
+        tg.ready();
+        tg.expand();
+    } catch (e) {
+        console.error("Telegram SDK not available:", e);
+    }
+    
+    const CONFIG = {
+        AD_REWARD_MFER: 50,
+        MAX_ADS_PER_DAY: 1000,
+        PRESTIGE_BASE_COST: 1000000000,
+        PRESTIGE_BONUS_PER_LEVEL: 0.10,
+        LUCKY_TAP_CHANCE: 0.005,
+        LUCKY_TAP_MULTIPLIER: 100,
+        MFER_TO_TON_RATE: 0.01 / 10000,
+        DAILY_REWARDS: [
+            { day: 1, rewards: { mfer: 100, wheelTicket: 1 }, text: "100 Mfer و 1 لفة عجلة" },
+            { day: 2, rewards: { mfer: 200 }, text: "200 Mfer" },
+            { day: 3, rewards: { gameTicket: 3 }, text: "3 تذاكر لعب" },
+            { day: 4, rewards: { mfer: 1000, ton: 0.0003 }, text: "1000 Mfer و 0.0003 TON" },
+            { day: 5, rewards: { wheelTicket: 5, gameTicket: 5 }, text: "5 لفة عجلة و 5 تذاكر لعب" },
+            { day: 6, rewards: { mfer: 2000 }, text: "2000 Mfer" },
+            { day: 7, rewards: { ton: 0.05 }, text: "0.05 TON" },
+        ],
+        LEVEL_REQUIREMENTS: [0, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000]
+    };
+
+    let state = {};
+
+    function getDefaultState() {
+        return {
+            userId: 'mock_user_123',
+            isFirstLaunch: true,
+            balance: 0,
+            tonBalance: 0,
+            prestigeLevel: 0,
+            tapPower: 1,
+            totalTaps: 0,
+            totalAdsWatched: 0,
+            upgradeCosts: { tapPower: 1000 },
+            items: { gameTicket: { count: 3, cost: 5000 }, wheelTicket: { count: 0 } },
+            lastLoginDate: null,
+            dailyStreak: 0,
+            adsWatchedToday: { count: 0, date: null },
+            quests: { taps: 0, ads: 0, games: 0, q1: false, q2: false, q3: false },
+            level: 1,
+            experience: 0
+        };
+    }
+    
+    function deepMerge(target, source) {
+        for (const key in source) {
+            if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+                target[key] = target[key] || {};
+                deepMerge(target[key], source[key]);
+            } else {
+                target[key] = source[key];
+            }
+        }
+        return target;
+    }
+
+    const dom = {};
+    function cacheDOMElements() {
+        const ids = [
+            'balance', 'ton-balance-display', 'wheel-ticket-display', 'clicker-button', 'permanent-boosts-list',
+            'daily-streak', 'daily-bonus-btn', 'daily-bonus-day-display', 'daily-bonus-reward-text', 'ad-count',
+            'max-ads-today', 'watch-ad-btn', 'quests-list', 'wheel-ticket-count-lobby', 'spin-wheel-btn',
+            'game-ticket-count-lobby', 'start-game-btn', 'leaderboard-table', 'prestige-cost', 'prestige-level',
+            'prestige-btn', 'wallet-mfer-balance', 'wallet-ton-balance', 'mfer-to-ton-input', 'mfer-to-ton-output',
+            'toast', 'welcome-overlay', 'close-welcome-btn', 'game-overlay', 'game-canvas', 'wheel-canvas',
+            'player-level', 'experience-progress'
+        ];
+        ids.forEach(id => {
+            const camelCaseId = id.replace(/-(\w)/g, (_, g) => g.toUpperCase());
+            dom[camelCaseId] = document.getElementById(id);
+        });
+    }
+
+    function formatNumber(num, decimals = 0) {
+        if (num === undefined || num === null || isNaN(num)) return '0';
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        }).format(num);
+    }
+    
+    function showPage(pageName) {
+        const pages = document.querySelectorAll('.page');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        pages.forEach(p => p.classList.remove('active'));
+        const page = document.getElementById(`page-${pageName}`);
+        if (page) {
+            page.classList.add('active');
+        }
+        navButtons.forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('onclick').includes(pageName));
+        });
+        if (pageName === 'tasks') renderQuests();
+        if (pageName === 'prestige') {
+            renderLeaderboard();
+            renderPrestigeUI();
+        }
+        if (pageName === 'wheel') {
+            setTimeout(() => {
+                if (dom.wheelCanvas?.offsetParent !== null) {
+                    initializeAndDrawWheel();
+                }
+            }, 0);
+        }
+        try {
+            tg.HapticFeedback?.selectionChanged();
+        } catch (e) {}
+    }
+    
+    function loadState() {
+        let defaultState = getDefaultState();
+        if (tg.initDataUnsafe?.user) {
+            defaultState.userId = tg.initDataUnsafe.user.id.toString();
+        }
+        
+        const saved = localStorage.getItem(`mferCosmos_${defaultState.userId}`);
+        const loadedState = saved ? JSON.parse(saved) : {};
+        state = deepMerge(defaultState, loadedState);
+        
+        if (state.adsWatchedToday?.date !== new Date().toDateString()) {
+            state.adsWatchedToday = { count: 0, date: new Date().toDateString() };
+        }
+        
+        if (state.isFirstLaunch && dom.welcomeOverlay) {
+            dom.welcomeOverlay.classList.add('visible');
+        }
+
+        updateAllUI();
+    }
+    
+    function saveState() {
+        try {
+            localStorage.setItem(`mferCosmos_${state.userId}`, JSON.stringify(state));
+        } catch (e) {
+            console.error('Failed to save state:', e);
+        }
+    }
+    
+    function updateAllUI() {
+        if (!dom.balance) return;
+        dom.balance.textContent = formatNumber(state.balance);
+        if (dom.tonBalanceDisplay) dom.tonBalanceDisplay.textContent = state.tonBalance.toFixed(4);
+        if (dom.wheelTicketDisplay) dom.wheelTicketDisplay.textContent = state.items.wheelTicket.count;
+        if (dom.walletMferBalance) dom.walletMferBalance.textContent = formatNumber(state.balance);
+        if (dom.walletTonBalance) dom.walletTonBalance.textContent = state.tonBalance.toFixed(6);
+        if (dom.playerLevel) dom.playerLevel.textContent = state.level;
+        if (dom.experienceProgress) {
+            const nextLevelExp = CONFIG.LEVEL_REQUIREMENTS[state.level] || CONFIG.LEVEL_REQUIREMENTS[CONFIG.LEVEL_REQUIREMENTS.length - 1];
+            const prevLevelExp = CONFIG.LEVEL_REQUIREMENTS[state.level - 1] || 0;
+            const progress = ((state.experience - prevLevelExp) / (nextLevelExp - prevLevelExp)) * 100;
+            dom.experienceProgress.style.width = `${Math.min(progress, 100)}%`;
+        }
+        
+        renderPermanentBoosts();
+        
+        checkDailyBonus();
+        if (dom.dailyStreak) dom.dailyStreak.textContent = state.dailyStreak;
+        if (dom.adCount) dom.adCount.textContent = state.adsWatchedToday.count || 0;
+        if (dom.maxAdsToday) dom.maxAdsToday.textContent = CONFIG.MAX_ADS_PER_DAY;
+        if (dom.watchAdBtn) dom.watchAdBtn.disabled = (state.adsWatchedToday.count || 0) >= CONFIG.MAX_ADS_PER_DAY;
+        
+        if (dom.wheelTicketCountLobby) dom.wheelTicketCountLobby.textContent = state.items.wheelTicket.count;
+        if (dom.spinWheelBtn) dom.spinWheelBtn.disabled = state.items.wheelTicket.count <= 0 || isSpinning;
+        
+        if (dom.gameTicketCountLobby) dom.gameTicketCountLobby.textContent = state.items.gameTicket.count;
+        if (dom.startGameBtn) dom.startGameBtn.disabled = state.items.gameTicket.count <= 0;
+    }
+
+    function handleClicker() {
+        let tapValue = state.tapPower;
+        if (Math.random() < CONFIG.LUCKY_TAP_CHANCE) {
+            tapValue *= CONFIG.LUCKY_TAP_MULTIPLIER;
+            showToast(`🎉 نقرة محظوظة! +${formatNumber(tapValue)}`, 'success');
+        }
+        const prestigeBonus = 1 + (state.prestigeLevel * CONFIG.PRESTIGE_BONUS_PER_LEVEL);
+        state.balance += tapValue * prestigeBonus;
+        state.totalTaps++;
+        state.quests.taps++;
+        state.experience += tapValue;
+        checkLevelUp();
+        updateAllUI();
+        checkQuests();
+        try {
+            tg.HapticFeedback?.impactOccurred('light');
+        } catch (e) {}
+    }
+    
+    function buyUpgrade(type) {
+        const cost = state.upgradeCosts[type];
+        if (state.balance >= cost) {
+            state.balance -= cost;
+            if (type === 'tapPower') {
+                state.tapPower++;
+                state.upgradeCosts.tapPower = Math.floor(cost * 1.5);
+            }
+            showToast('🎉 تمت الترقية بنجاح!', 'success');
+            updateAllUI();
+        } else {
+            showToast('💰 رصيدك غير كافٍ.', 'error');
+        }
+    }
+    
+    function buyItem(type) {
+        const item = state.items[type];
+        if (!item) return;
+        if (state.balance >= item.cost) {
+            state.balance -= item.cost;
+            item.count++;
+            showToast(`🎉 تم شراء العنصر بنجاح!`, 'success');
+            updateAllUI();
+        } else {
+            showToast('💰 رصيدك غير كافٍ.', 'error');
+        }
+    }
+    
+    function renderPermanentBoosts() {
+        if (!dom.permanentBoostsList) return;
+        dom.permanentBoostsList.innerHTML = `
+            <div class="list-item">
+                <div class="list-item-info">
+                    <h3>🔥 قوة النقرة (المستوى ${state.tapPower})</h3>
+                    <span>زيادة الربح من كل نقرة.</span>
+                </div>
+                <button onclick="buyUpgrade('tapPower')">شراء (${formatNumber(state.upgradeCosts.tapPower)})</button>
+            </div>
+        `;
+    }
+
+    function checkDailyBonus() {
+        if (!dom.dailyBonusDayDisplay || !dom.dailyBonusRewardText || !dom.dailyBonusBtn) return;
+        const today = new Date().toDateString();
+        const streakDay = state.dailyStreak % CONFIG.DAILY_REWARDS.length;
+        const currentReward = CONFIG.DAILY_REWARDS[streakDay];
+        
+        dom.dailyBonusDayDisplay.textContent = (state.dailyStreak + 1);
+        dom.dailyBonusRewardText.textContent = currentReward.text;
+        
+        dom.dailyBonusBtn.disabled = state.lastLoginDate === today;
+        dom.dailyBonusBtn.textContent = state.lastLoginDate === today ? '✅ تم الحصول على مكافأة اليوم' : '🎁 المطالبة بالمكافأة';
+    }
+
+    function claimDailyBonus() {
+        const today = new Date().toDateString();
+        if (state.lastLoginDate === today) return;
+
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const isConsecutive = state.lastLoginDate === yesterday.toDateString();
+        state.dailyStreak = isConsecutive ? state.dailyStreak + 1 : 1;
+        
+        const rewardIndex = (state.dailyStreak - 1) % CONFIG.DAILY_REWARDS.length;
+        const rewardInfo = CONFIG.DAILY_REWARDS[rewardIndex];
+        
+        if (rewardInfo.rewards.mfer) state.balance += rewardInfo.rewards.mfer;
+        if (rewardInfo.rewards.ton) state.tonBalance += rewardInfo.rewards.ton;
+        if (rewardInfo.rewards.wheelTicket) state.items.wheelTicket.count += rewardInfo.rewards.wheelTicket;
+        if (rewardInfo.rewards.gameTicket) state.items.gameTicket.count += rewardInfo.rewards.gameTicket;
+
+        state.lastLoginDate = today;
+        showToast(`🎁 حصلت على: ${rewardInfo.text}!`, 'success');
+        updateAllUI();
+    }
+
+    function watchAd() {
+        if ((state.adsWatchedToday.count || 0) >= CONFIG.MAX_ADS_PER_DAY) {
+            showToast('🚫 لقد وصلت إلى الحد الأقصى للإعلانات اليوم.', 'error');
+            return;
+        }
+        try {
+            show_9669406().then(() => {
+                state.balance += CONFIG.AD_REWARD_MFER;
+                state.items.wheelTicket.count++;
+                state.adsWatchedToday.count++;
+                state.totalAdsWatched++;
+                state.quests.ads++;
+                showToast(`🎉 +${CONFIG.AD_REWARD_MFER} Mfer وتذكرة عجلة!`, 'success');
+                updateAllUI();
+                checkQuests();
+            }).catch(() => showToast("🚫 فشلت مشاهدة الإعلان. حاول مجدداً.", 'error'));
+        } catch (e) {
+            showToast("🚫 مشغل الإعلانات غير جاهز.", 'error');
+        }
+    }
+    
+    const questsConfig = {
+        q1: { name: "النقّار النشط", goal: 1000, progress: () => state.quests.taps, reward: { mfer: 5000 }},
+        q2: { name: "لاعب محترف", goal: 5, progress: () => state.quests.games, reward: { gameTicket: 2 }},
+        q3: { name: "المشاهد الدائم", goal: 10, progress: () => state.quests.ads, reward: { wheelTicket: 5 }},
+    };
+    
+    function checkQuests() {
+        let questCompleted = false;
+        for (const id in questsConfig) {
+            const quest = questsConfig[id];
+            if (!state.quests[id] && quest.progress() >= quest.goal) {
+                questCompleted = true;
+                state.quests[id] = true;
+                if (quest.reward.mfer) state.balance += quest.reward.mfer;
+                if (quest.reward.gameTicket) state.items.gameTicket.count += quest.reward.gameTicket;
+                if (quest.reward.wheelTicket) state.items.wheelTicket.count += quest.reward.wheelTicket;
+                showToast(`🎯 مهمة مكتملة: ${quest.name}!`, 'success');
+            }
+        }
+        if (questCompleted) {
+            if (document.getElementById('page-tasks')?.classList.contains('active')) {
+                renderQuests();
+            }
+            updateAllUI();
+        }
+    }
+    
+    function renderQuests() {
+        if (!dom.questsList) return;
+        dom.questsList.innerHTML = '';
+        for (const id in questsConfig) {
+            const quest = questsConfig[id];
+            const isCompleted = state.quests[id];
+            const progress = isCompleted ? quest.goal : quest.progress();
+            const progressPercent = Math.min(100, (progress / quest.goal) * 100);
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <div class="list-item-info">
+                    <h3>${quest.name}</h3>
+                    <div style="width: 100%; background: #555; border-radius: 5px; margin-top: 5px;">
+                        <div style="width: ${progressPercent}%; background: var(--success-color); height: 10px; border-radius: 5px;"></div>
+                    </div>
+                    <span style="display: block; text-align: center; margin-top: 3px;">${formatNumber(progress)} / ${formatNumber(quest.goal)}</span>
+                </div>
+                <button disabled>${isCompleted ? '✅ مكتمل' : 'قيد التقدم'}</button>
+            `;
+            dom.questsList.appendChild(div);
+        }
+    }
+
+    let isSpinning = false;
+    let wheelInitialized = false;
+    const wheelPrizes = [
+        { label: '100 Mfer', type: 'mfer', value: 100, color: '#4A5A82' },
+        { label: '0.0001 TON', type: 'ton', value: 0.0001, color: '#306F85' },
+        { label: 'تذكرة لعب', type: 'gameTicket', value: 1, color: '#5A824A' },
+        { label: '1000 Mfer', type: 'mfer', value: 1000, color: '#827D4A' },
+        { label: '0.01 TON', type: 'ton', value: 0.01, color: '#306F85' },
+        { label: 'تذكرة عجلة', type: 'wheelTicket', value: 1, color: '#5A824A' },
+        { label: '0.002 TON', type: 'ton', value: 0.002, color: '#306F85' },
+        { label: '1 TON', type: 'ton', value: 1, color: '#E4A434' },
+    ];
+    
+    function initializeAndDrawWheel() {
+        if (!dom.wheelCanvas || wheelInitialized || dom.wheelCanvas.offsetParent === null) return;
+        dom.wheelCanvas.width = dom.wheelCanvas.offsetWidth;
+        dom.wheelCanvas.height = dom.wheelCanvas.offsetWidth;
+        dom.wheelCtx = dom.wheelCanvas.getContext('2d');
+        wheelInitialized = true;
+        drawWheel();
+    }
+    
+    function drawWheel(rotation = 0) {
+        if (!wheelInitialized || !dom.wheelCtx) return;
+        const numSegments = wheelPrizes.length;
+        const anglePerSegment = (2 * Math.PI) / numSegments;
+        const size = dom.wheelCanvas.width;
+        if (size <= 0) return;
+        const center = size / 2;
+        const radius = center - 10;
+        if (radius <= 0) return;
+        
+        dom.wheelCtx.clearRect(0, 0, size, size);
+        dom.wheelCtx.font = 'bold 14px Cairo';
+        
+        wheelPrizes.forEach((prize, i) => {
+            const startAngle = i * anglePerSegment + rotation;
+            const endAngle = (i + 1) * anglePerSegment + rotation;
+            
+            dom.wheelCtx.beginPath();
+            dom.wheelCtx.moveTo(center, center);
+            dom.wheelCtx.arc(center, center, radius, startAngle, endAngle);
+            dom.wheelCtx.closePath();
+            dom.wheelCtx.fillStyle = prize.color;
+            dom.wheelCtx.fill();
+            dom.wheelCtx.stroke();
+
+            dom.wheelCtx.save();
+            dom.wheelCtx.fillStyle = 'white';
+            dom.wheelCtx.translate(center, center);
+            dom.wheelCtx.rotate(startAngle + anglePerSegment / 2);
+            dom.wheelCtx.textAlign = 'right';
+            dom.wheelCtx.fillText(prize.label, center - 20, 10);
+            dom.wheelCtx.restore();
+        });
+    }
+    
+    function spinWheel() {
+        if (isSpinning || state.items.wheelTicket.count <= 0) return;
+        isSpinning = true;
+        state.items.wheelTicket.count--;
+        updateAllUI();
+        
+        const probabilities = [
+            { prizeIndex: 0, weight: 35 },
+            { prizeIndex: 1, weight: 40 },
+            { prizeIndex: 2, weight: 10 },
+            { prizeIndex: 3, weight: 2 },
+            { prizeIndex: 4, weight: 0.1 },
+            { prizeIndex: 5, weight: 12.8 },
+            { prizeIndex: 6, weight: 0.1 },
+            { prizeIndex: 7, weight: 0.001 },
+        ];
+        const totalWeight = probabilities.reduce((sum, p) => sum + p.weight, 0);
+        let random = Math.random() * totalWeight;
+        let targetIndex = 0;
+        for (let i = 0; i < probabilities.length; i++) {
+            random -= probabilities[i].weight;
+            if (random < 0) {
+                targetIndex = probabilities[i].prizeIndex;
+                break;
+            }
+        }
+
+        const anglePerSegment = 360 / wheelPrizes.length;
+        const randomOffset = (Math.random() * 0.8 + 0.1) * anglePerSegment;
+        const targetRotation = (360 - (targetIndex * anglePerSegment) - randomOffset);
+        
+        let currentRotation = 0;
+        const totalSpins = 5 * 360;
+        const duration = 6000;
+        let startTime = null;
+
+        function animate(time) {
+            if (!startTime) startTime = time;
+            const elapsed = time - startTime;
+            const easeOutCubic = t => 1 - Math.pow(1 - t, 4);
+            const progress = easeOutCubic(Math.min(elapsed / duration, 1));
+            
+            currentRotation = (totalSpins + targetRotation) * progress;
+            drawWheel(currentRotation * Math.PI / 180);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                isSpinning = false;
+                if (dom.spinWheelBtn) dom.spinWheelBtn.disabled = state.items.wheelTicket.count <= 0;
+                const winningPrize = wheelPrizes[targetIndex];
+                showToast(`🎉 لقد فزت بـ ${winningPrize.label}!`, 'success');
+                if (winningPrize.type === 'mfer') state.balance += winningPrize.value;
+                if (winningPrize.type === 'ton') state.tonBalance += winningPrize.value;
+                if (winningPrize.type === 'gameTicket') state.items.gameTicket.count += winningPrize.value;
+                if (winningPrize.type === 'wheelTicket') state.items.wheelTicket.count += winningPrize.value;
+                updateAllUI();
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+    
+    function renderLeaderboard() {
+        if (!dom.leaderboardTable) return;
+        const fakePlayers = [
+            { name: 'MferKing', balance: 50000000000 },
+            { name: 'ClickMaster', balance: 10000000000 }
+        ];
+        const playerEntry = { name: 'أنت ✨', balance: state.balance };
+        const leaderboard = [...fakePlayers, playerEntry].sort((a, b) => b.balance - a.balance);
+        let html = '<tr><th>الترتيب</th><th>اللاعب</th><th>الرصيد</th></tr>';
+        leaderboard.forEach((p, i) => {
+            html += `<tr style="background-color: ${p.name === playerEntry.name ? '#332b00' : 'transparent'}"><td>${i + 1}</td><td>${p.name}</td><td>${formatNumber(p.balance)}</td></tr>`;
+        });
+        dom.leaderboardTable.innerHTML = html;
+    }
+    
+    function renderPrestigeUI() {
+        if (!dom.prestigeCost || !dom.prestigeLevel || !dom.prestigeBtn) return;
+        const cost = CONFIG.PRESTIGE_BASE_COST * (state.prestigeLevel + 1);
+        dom.prestigeCost.textContent = formatNumber(cost);
+        dom.prestigeLevel.textContent = state.prestigeLevel;
+        dom.prestigeBtn.disabled = state.balance < cost;
+    }
+    
+    function handlePrestige() {
+        const cost = CONFIG.PRESTIGE_BASE_COST * (state.prestigeLevel + 1);
+        if (state.balance < cost) return;
+        if (confirm("هل أنت متأكد؟ ستفقد رصيدك وترقياتك مقابل قوة دائمة!")) {
+            const preserved = {
+                prestigeLevel: state.prestigeLevel + 1,
+                userId: state.userId,
+                tonBalance: state.tonBalance,
+                items: state.items,
+                quests: state.quests,
+                totalTaps: state.totalTaps,
+                totalAdsWatched: state.totalAdsWatched,
+                level: state.level,
+                experience: state.experience
+            };
+            state = { ...getDefaultState(), ...preserved, isFirstLaunch: false };
+            showToast("✨ تهانينا! لقد أصبحت أقوى!", 'prestige');
+            updateAllUI();
+            renderPrestigeUI();
+        }
+    }
+    
+    function convertMferToTon() {
+        if (!dom.mferToTonInput || !dom.mferToTonOutput) return;
+        const amount = parseInt(dom.mferToTonInput.value, 10);
+        if (isNaN(amount) || amount <= 0) {
+            showToast('🚫 الرجاء إدخال كمية صالحة.', 'error');
+            return;
+        }
+        if (state.balance < amount) {
+            showToast('💰 رصيد Mfer غير كافٍ.', 'error');
+            return;
+        }
+        const tonToReceive = amount * CONFIG.MFER_TO_TON_RATE;
+        state.balance -= amount;
+        state.tonBalance += tonToReceive;
+        dom.mferToTonInput.value = '';
+        dom.mferToTonOutput.value = '';
+        showToast(`✅ تم تحويل ${formatNumber(amount)} Mfer إلى ${tonToReceive.toFixed(6)} TON بنجاح!`, 'success');
+        updateAllUI();
+    }
+    
+    function requestWithdrawal() {
+        const address = document.getElementById('tonAddress')?.value;
+        const amount = parseFloat(document.getElementById('tonAmount')?.value);
+        if (!address || address.length < 48 || !address.startsWith('UQ')) {
+            showToast('❌ عنوان محفظة TON غير صالح.', 'error');
+            return;
+        }
+        if (isNaN(amount) || amount < 0.2) {
+            showToast('❌ الحد الأدنى للسحب هو 0.2 TON.', 'error');
+            return;
+        }
+        if (state.tonBalance < amount) {
+            showToast('💰 رصيد TON الخاص بك غير كافٍ.', 'error');
+            return;
+        }
+        
+        const username = (tg.initDataUnsafe?.user?.username) ? `@${tg.initDataUnsafe.user.username}` : 'غير متوفر';
+        const message = `--- طلب سحب جديد ---\nالمستخدم: ${username} (ID: ${state.userId})\nالكمية: ${amount} TON\nالعنوان: ${address}\n--- يرجى التحقق والمعالجة ---`;
+        const withdrawalMessageArea = document.getElementById('withdrawal-message-area');
+        const withdrawalMessage = document.getElementById('withdrawal-message');
+        if (withdrawalMessage && withdrawalMessageArea) {
+            withdrawalMessage.value = message.trim();
+            withdrawalMessageArea.style.display = 'block';
+            showToast('✅ تم تجهيز الرسالة، انسخها الآن.', 'success');
+        }
+    }
+
+    function checkLevelUp() {
+        const nextLevel = state.level + 1;
+        const requiredExp = CONFIG.LEVEL_REQUIREMENTS[nextLevel];
+        if (requiredExp && state.experience >= requiredExp) {
+            state.level++;
+            showToast(`🎉 تهانينا! لقد ارتقيت إلى المستوى ${state.level}!`, 'success');
+            updateAllUI();
+        }
+    }
+
+    function shareProgress() {
+        const text = `لقد وصلت إلى المستوى ${state.level} وجمعت ${formatNumber(state.balance)} MFER في Mfer Cosmos! 🚀 انضم إلي الآن!`;
+        try {
+            if (tg.shareTo) {
+                tg.shareTo('telegram', text);
+            } else {
+                navigator.share({ text });
+            }
+        } catch (e) {
+            showToast('🚫 فشل مشاركة التقدم.', 'error');
+        }
+    }
+
+    function runStarfield() {
+        const canvas = document.getElementById('starfield');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const stars = Array.from({ length: 100 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 1.5,
+            alpha: Math.random(),
+            speed: 0.1 + Math.random() * 0.2
+        }));
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+    }
+    
+    let gameAnimationId, gamePlayer, gameItems, gameScore, gameTimer, gameParticles, gameScreenShake, gameScoreMultiplier;
+    const gameAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const PIXEL_ART = {
+        basket: { width: 16, height: 4, scale: 5, colors: { B: '#8d6e63', L: '#a1887f' }, map: ["BLLLLLLLLLLLLLLB", "BBLLLLLLLLLLLLBB", ".BBBBBBBBBBBBBB.", "..BBBBBBBBBBBB.."] },
+        coin: { width: 8, height: 8, scale: 3, colors: { Y: '#ffc107', W: '#fffde7', O: '#ff8f00' }, map: ["..YWWY..", ".YOWWOY.", "YOWWWOY.", "YOWWWOY.", "YOWWWOY.", "YOWWWOY.", ".YOWWOY.", "..YWWY.."] },
+        bomb: { width: 8, height: 8, scale: 3, colors: { B: '#212121', G: '#757575', W: '#ffffff', R: '#f44336' }, map: ["....WRW.", "....W.W.", "...GWG..", ".GBBBBG.", "GBBBBBG.", "GBBBBBG.", ".GBBBBG.", "..GGG..."] },
+        star: { width: 8, height: 8, scale: 3, colors: { Y: '#ffeb3b', W: '#fff9c4' }, map: ["....Y...", "...YWY...", "..YWWY..", "YWWWWWY.", ".YWWY...", "..YWY...", "...Y....", "........"] }
+    };
+    
+    function drawPixelArt(ctx, art, x, y, rotation = 0) {
+        if (!ctx) return;
+        ctx.save();
+        const centerX = x + (art.width * art.scale / 2);
+        const centerY = y + (art.height * art.scale / 2);
+        ctx.translate(centerX, centerY);
+        ctx.rotate(rotation * Math.PI / 180);
+        ctx.translate(-centerX, -centerY);
+        for (let r = 0; r < art.height; r++) {
+            for (let c = 0; c < art.width; c++) {
+                const pixel = art.map[r][c];
+                if (pixel !== '.') {
+                    ctx.fillStyle = art.colors[pixel];
+                    ctx.fillRect(x + c * art.scale, y + r * art.scale, art.scale, art.scale);
+                }
+            }
+        }
+        ctx.restore();
+    }
+    
+    function playSound(type) {
+        if (!gameAudioCtx) return;
+        const o = gameAudioCtx.createOscillator();
+        const g = gameAudioCtx.createGain();
+        o.connect(g);
+        g.connect(gameAudioCtx.destination);
+        g.gain.setValueAtTime(0.1, gameAudioCtx.currentTime);
+        if (type === 'coin') {
+            o.type = 'square';
+            o.frequency.setValueAtTime(880, gameAudioCtx.currentTime);
+        } else if (type === 'bomb') {
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(220, gameAudioCtx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(110, gameAudioCtx.currentTime + 0.2);
+        } else if (type === 'star') {
+            o.type = 'sine';
+            o.frequency.setValueAtTime(660, gameAudioCtx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(1320, gameAudioCtx.currentTime + 0.3);
+        }
+        g.gain.exponentialRampToValueAtTime(0.00001, gameAudioCtx.currentTime + 0.3);
+        o.start(gameAudioCtx.currentTime);
+        o.stop(gameAudioCtx.currentTime + 0.3);
+    }
+    
+    function startGame() {
+        if (state.items.gameTicket.count <= 0) {
+            showToast('🚫 لا توجد تذاكر لعب متاحة.', 'error');
+            return;
+        }
+        state.items.gameTicket.count--;
+        updateAllUI();
+        
+        if (dom.gameOverlay) dom.gameOverlay.classList.add('visible');
+        if (dom.gameCanvas) {
+            dom.gameCanvas.width = Math.min(500, window.innerWidth * 0.95);
+            dom.gameCanvas.height = window.innerHeight * 0.9;
+        }
+        const ctx = dom.gameCanvas?.getContext('2d');
+        if (!ctx) return;
+        
+        gamePlayer = { x: dom.gameCanvas.width / 2, width: PIXEL_ART.basket.width * PIXEL_ART.basket.scale, height: PIXEL_ART.basket.height * PIXEL_ART.basket.scale };
+        gameItems = [];
+        gameParticles = [];
+        gameScore = 0;
+        gameTimer = 30;
+        gameScreenShake = { duration: 0, magnitude: 0 };
+        gameScoreMultiplier = { until: 0, factor: 1 };
+
+        const movePlayer = (x) => {
+            const canvasBounds = dom.gameCanvas.getBoundingClientRect();
+            gamePlayer.x = x - canvasBounds.left;
+            gamePlayer.x = Math.max(gamePlayer.width / 2, gamePlayer.x);
+            gamePlayer.x = Math.min(dom.gameCanvas.width - gamePlayer.width / 2, gamePlayer.x);
+        };
+        
+        dom.gameCanvas.addEventListener('mousemove', e => movePlayer(e.clientX));
+        dom.gameCanvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            movePlayer(e.touches[0].clientX);
+        }, { passive: false });
+        
+        let lastTime = 0;
+        function gameLoop(time) {
+            if (!lastTime) lastTime = time;
+            const deltaTime = (time - lastTime) / 1000;
+            lastTime = time;
+            
+            if (Math.random() < 0.08) {
+                let type = 'coin';
+                if (Math.random() < 0.2) type = 'bomb';
+                else if (Math.random() < 0.05) type = 'star';
+                gameItems.push({ type, x: Math.random() * (dom.gameCanvas.width - 30), y: -30, speed: 2 + Math.random() * 3, rotation: 0, rotationSpeed: Math.random() * 10 - 5 });
+            }
+            
+            let shakeX = 0, shakeY = 0;
+            if (gameScreenShake.duration > 0) {
+                shakeX = (Math.random() - 0.5) * gameScreenShake.magnitude;
+                shakeY = (Math.random() - 0.5) * gameScreenShake.magnitude;
+                gameScreenShake.duration--;
+            }
+            ctx.save();
+            ctx.translate(shakeX, shakeY);
+            ctx.clearRect(0, 0, dom.gameCanvas.width, dom.gameCanvas.height);
+            drawPixelArt(ctx, PIXEL_ART.basket, gamePlayer.x - gamePlayer.width / 2, dom.gameCanvas.height - gamePlayer.height - 10);
+            
+            gameItems.forEach((item, index) => {
+                item.y += item.speed * (deltaTime * 60);
+                if (item.type === 'coin') item.rotation += item.rotationSpeed * deltaTime;
+                const art = PIXEL_ART[item.type];
+                const playerY = dom.gameCanvas.height - gamePlayer.height - 10;
+                if (item.y + art.height * art.scale > playerY && item.y < playerY + gamePlayer.height && item.x + art.width * art.scale > gamePlayer.x - gamePlayer.width / 2 && item.x < gamePlayer.x + gamePlayer.width / 2) {
+                    const multiplier = gameScoreMultiplier.until > Date.now() ? gameScoreMultiplier.factor : 1;
+                    if (item.type === 'coin') {
+                        const pts = 10 * multiplier;
+                        gameScore += pts;
+                        gameParticles.push({ x: item.x, y: item.y, text: `+${pts}`, life: 60, color: multiplier > 1 ? '#ffeb3b' : 'white' });
+                        playSound('coin');
+                    } else if (item.type === 'bomb') {
+                        gameScore = Math.max(0, gameScore - 50);
+                        gameScreenShake = { duration: 20, magnitude: 15 };
+                        try {
+                            tg.HapticFeedback?.notificationOccurred('error');
+                        } catch (e) {}
+                        playSound('bomb');
+                    } else if (item.type === 'star') {
+                        gameScoreMultiplier = { until: Date.now() + 5000, factor: 2 };
+                        playSound('star');
+                    }
+                    gameItems.splice(index, 1);
+                }
+                if (item.y > dom.gameCanvas.height) gameItems.splice(index, 1);
+                drawPixelArt(ctx, art, item.x, item.y, item.rotation);
+            });
+
+            gameParticles.forEach((p, i) => {
+                p.y -= 1 * (deltaTime * 60);
+                p.life--;
+                ctx.fillStyle = `rgba(${p.color === 'white' ? '255,255,255' : '255,235,59'}, ${p.life / 60})`;
+                ctx.font = 'bold 20px Cairo';
+                ctx.fillText(p.text, p.x, p.y);
+                if (p.life <= 0) gameParticles.splice(i, 1);
+            });
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Cairo';
+            ctx.textAlign = 'right';
+            ctx.fillText(`النقاط: ${gameScore}`, dom.gameCanvas.width - 10, 30);
+            ctx.textAlign = 'left';
+            ctx.fillText(`الوقت: ${Math.ceil(gameTimer)}`, 10, 30);
+            if (gameScoreMultiplier.until > Date.now()) {
+                ctx.fillStyle = '#ffeb3b';
+                ctx.font = 'bold 24px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText('⭐ مضاعفة النقاط! ⭐', dom.gameCanvas.width / 2, 40);
+            }
+            
+            ctx.restore();
+            if (gameTimer > 0) {
+                gameTimer -= deltaTime;
+                gameAnimationId = requestAnimationFrame(gameLoop);
+            } else {
+                endGame();
+            }
+        }
+        
+        gameAnimationId = requestAnimationFrame(gameLoop);
+    }
+    
+    function endGame() {
+        cancelAnimationFrame(gameAnimationId);
+        const ctx = dom.gameCanvas?.getContext('2d');
+        if (!ctx) return;
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(0, 0, dom.gameCanvas.width, dom.gameCanvas.height);
+        
+        const reward = Math.floor(gameScore / 5);
+        state.balance += reward;
+        state.quests.games++;
+        checkQuests();
+
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 30px Cairo';
+        ctx.textAlign = 'center';
+        ctx.fillText('انتهت اللعبة!', dom.gameCanvas.width / 2, dom.gameCanvas.height / 2 - 40);
+        ctx.font = '24px Cairo';
+        ctx.fillText(`النتيجة النهائية: ${gameScore}`, dom.gameCanvas.width / 2, dom.gameCanvas.height / 2);
+        ctx.fillStyle = '#ffc107';
+        ctx.fillText(`+${formatNumber(reward)} Mfer`, dom.gameCanvas.width / 2, dom.gameCanvas.height / 2 + 40);
+        
+        setTimeout(() => {
+            if (dom.gameOverlay) dom.gameOverlay.classList.remove('visible');
+            updateAllUI();
+        }, 4000);
+    }
+    
+    let toastTimeout;
+    function showToast(message, type = 'error') {
+        if (!dom.toast) return;
+        clearTimeout(toastTimeout);
+        dom.toast.innerHTML = `<span style="margin-left: 10px;">${message}</span>`;
+        dom.toast.className = `toast show ${type}`;
+        toastTimeout = setTimeout(() => {
+            dom.toast.className = 'toast';
+        }, 4000);
+    }
+
+    window.onload = () => {
+        cacheDOMElements();
+        loadState();
+        runStarfield();
+        
+        if (dom.clickerButton) {
+            dom.clickerButton.addEventListener('click', handleClicker);
+            dom.clickerButton.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handleClicker();
+            });
+        }
+        
+        if (dom.closeWelcomeBtn) {
+            dom.closeWelcomeBtn.addEventListener('click', () => {
+                if (dom.welcomeOverlay) dom.welcomeOverlay.classList.remove('visible');
+                state.isFirstLaunch = false;
+                saveState();
+            });
+        }
+
+        if (dom.mferToTonInput) {
+            dom.mferToTonInput.addEventListener('input', (e) => {
+                const amount = parseInt(e.target.value, 10);
+                if (!isNaN(amount) && amount > 0 && dom.mferToTonOutput) {
+                    dom.mferToTonOutput.value = (amount * CONFIG.MFER_TO_TON_RATE).toFixed(6);
+                } else {
+                    if (dom.mferToTonOutput) dom.mferToTonOutput.value = '';
+                }
+            });
+        }
+
+        setInterval(saveState, 5000);
+    };
+    
+    window.onresize = () => {
+        const wheelPage = document.getElementById('page-wheel');
+        if (wheelPage && wheelPage.classList.contains('active')) {
+            wheelInitialized = false;
+            initializeAndDrawWheel();
+        }
+        const canvas = document.getElementById('starfield');
+        if (canvas) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+    };
+</script>
+</body>
+</html>
